@@ -15,6 +15,7 @@ mkdir -p public/dist
 tar -zxf dist.tar.gz -C public/dist
 rm -f dist.tar.gz
 test -f public/dist/index.html
+printf '%s\n' '## Put dist of frontend here.' > public/dist/README.md
 
 mkdir -p bin
 CGO_ENABLED=0 go build -tags=jsoniter -o bin/openlist .
