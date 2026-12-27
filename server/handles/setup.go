@@ -34,6 +34,10 @@ type InitSetupReq struct {
 // InitSetup 执行系统初始化：创建管理员账号并设置站点名称等初始参数。
 // 仅在系统尚未初始化时允许调用；已初始化则返回错误。
 func InitSetup(c *gin.Context) {
+	if !setupCallerAllowed(c) {
+		common.ErrorStrResp(c, "login required", 401)
+		return
+	}
 	var req InitSetupReq
 	if err := c.ShouldBind(&req); err != nil {
 		common.ErrorResp(c, err, 400)
