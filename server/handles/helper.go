@@ -44,6 +44,10 @@ func Plist(c *gin.Context) {
 		common.ErrorResp(c, err, 400)
 		return
 	}
+	if !plistPackageURLAllowed(c, link) {
+		common.ErrorStrResp(c, "invalid package url", 400)
+		return
+	}
 	nameEncode := linkNameSplit[1]
 	fullName, err := url.PathUnescape(nameEncode)
 	if err != nil {
@@ -95,4 +99,56 @@ func Plist(c *gin.Context) {
 	c.Header("Content-Type", "application/xml;charset=utf-8")
 	c.Status(200)
 	_, _ = c.Writer.WriteString(plist)
+}
+
+func plistPackageURLAllowed(c *gin.Context, link *url.URL) bool {
+	if link == nil {
+		return false
+	}
+	if strings.Contains(link.String(), "]]>") {
+		return false
+	}
+	if link.Scheme != "" && link.Scheme != "http" && link.Scheme != "https" {
+		return false
+	}
+	if link.Host != "" && !plistHostAllowed(c, link.Host) {
+		return false
+	}
+	path := link.Path
+	if conf.URL != nil {
+		prefix := strings.TrimSuffix(conf.URL.Path, "/")
+		if prefix != "" && prefix != "/" {
+			if path == prefix {
+				return false
+			}
+			if strings.HasPrefix(path, prefix+"/") {
+				path = strings.TrimPrefix(path, prefix)
+			}
+		}
+	}
+	for _, allowed := range []string{"/d/", "/p/", "/sd/", "/ad/", "/ap/", "/ae/"} {
+		if strings.HasPrefix(path, allowed) {
+			return true
+		}
+	}
+	return false
+}
+
+func plistHostAllowed(c *gin.Context, host string) bool {
+	host = strings.ToLower(strings.TrimSpace(host))
+	if host == "" {
+		return false
+	}
+	candidates := []string{c.Request.Host, c.Request.Header.Get("X-Forwarded-Host")}
+	if conf.Conf != nil && strings.HasPrefix(conf.Conf.SiteURL, "http") {
+		if site, err := url.Parse(conf.Conf.SiteURL); err == nil {
+			candidates = append(candidates, site.Host)
+		}
+	}
+	for _, candidate := range candidates {
+		if strings.EqualFold(strings.TrimSpace(candidate), host) {
+			return true
+		}
+	}
+	return false
 }
