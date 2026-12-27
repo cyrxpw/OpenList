@@ -1,0 +1,4 @@
+{
+  "framework": "go",
+  "buildCommand": "bash scripts/publish-build.sh"
+}

@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/OpenListTeam/OpenList/v4/cmd/flags"
@@ -37,8 +38,13 @@ func PWD() string {
 func InitConfig() {
 	pwd := PWD()
 	dataDir := flags.DataDir
+	if os.Getenv("PORT") != "" && dataDir == "data" {
+		dataDir = filepath.Join(os.TempDir(), "openlist-data")
+	}
 	if !filepath.IsAbs(dataDir) {
-		flags.DataDir = filepath.Join(pwd, flags.DataDir)
+		flags.DataDir = filepath.Join(pwd, dataDir)
+	} else {
+		flags.DataDir = dataDir
 	}
 	conf.DataDir = flags.DataDir
 	// Determine config file path: use flags.ConfigPath if provided, otherwise default to <dataDir>/config.json
@@ -96,6 +102,11 @@ func InitConfig() {
 	}
 	if !conf.Conf.Force {
 		confFromEnv()
+	}
+	if port := strings.TrimSpace(os.Getenv("PORT")); port != "" {
+		if parsed, err := strconv.Atoi(port); err == nil && parsed > 0 {
+			conf.Conf.Scheme.HttpPort = parsed
+		}
 	}
 
 	if conf.Conf.MaxConcurrency > math.MaxInt32 {
