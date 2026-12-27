@@ -23,6 +23,7 @@ output/
 /bin/*
 *.json
 !renovate.json
+!vercel.json
 /build
 /data/
 /tmp/

@@ -20,6 +20,10 @@ Complete documentation is available at https://doc.oplist.org/`,
 }
 
 func Execute() {
+	// The published host starts the binary with no subcommand.
+	if len(os.Args) == 1 && os.Getenv("PORT") != "" {
+		os.Args = append(os.Args, "server")
+	}
 	if err := RootCmd.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
