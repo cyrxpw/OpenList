@@ -3,7 +3,7 @@ set -euo pipefail
 
 frontend_repo="${FRONTEND_REPO:-OpenListTeam/OpenList-Frontend}"
 release_json="$(curl -fsSL -H "Accept: application/vnd.github.v3+json" "https://api.github.com/repos/${frontend_repo}/releases/tags/edge")"
-mapfile -t dist_urls < <(printf '%s\n' "$release_json" | jq -r '.assets[].browser_download_url' | grep -E 'openlist-frontend-dist-v[0-9][^/]*\.tar\.gz$')
+mapfile -t dist_urls < <(printf '%s\n' "$release_json" | grep -oE 'https://[^"]+/openlist-frontend-dist-v[0-9][^"/]*\.tar\.gz')
 if [ "${#dist_urls[@]}" -ne 1 ]; then
   echo "expected exactly 1 frontend dist tarball, got ${#dist_urls[@]}" >&2
   exit 1
